@@ -7,6 +7,7 @@ import android.view.View
  * Bridge controller allowing View-based composer screens to host and interact with the message body editor
  * without depending on `:feature:mail:message:composer:internal`.
  */
+@Suppress("TooManyFunctions")
 interface MessageBodyEditorController {
     val view: View
 
@@ -25,6 +26,8 @@ interface MessageBodyEditorController {
     fun setIncognitoKeyboardEnabled(enabled: Boolean)
 
     fun setUseFixedWidthFont(enabled: Boolean)
+
+    fun setFontSizeSp(fontSizeSp: Int?)
 
     fun requestEditorFocus()
 

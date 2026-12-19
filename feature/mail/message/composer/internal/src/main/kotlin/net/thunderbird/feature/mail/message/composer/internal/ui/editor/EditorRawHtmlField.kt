@@ -46,7 +46,7 @@ internal fun EditorRawHtmlField(
         textStyle = BoltTheme.typography.bodyMedium.copy(
             color = BoltTheme.colors.onSurface,
             fontFamily = FontFamily.Monospace,
-        ),
+        ).scaledToBodyFontSize(state.fontSizeSp),
         capitalization = KeyboardCapitalization.None,
         placeholder = stringResource(R.string.message_composer_editor_raw_html_placeholder),
         focusRequest = focusRequest,

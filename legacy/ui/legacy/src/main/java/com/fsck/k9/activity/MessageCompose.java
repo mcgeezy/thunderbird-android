@@ -66,6 +66,7 @@ import app.k9mail.legacy.message.controller.MessagingListener;
 import app.k9mail.legacy.message.controller.SimpleMessagingListener;
 import com.bumptech.glide.Glide;
 import com.bumptech.glide.load.engine.DiskCacheStrategy;
+import com.fsck.k9.FontSizes;
 import com.fsck.k9.K9;
 import com.fsck.k9.activity.MessageLoaderHelper.MessageLoaderCallbacks;
 import com.fsck.k9.activity.compose.AttachmentPresenter;
@@ -676,6 +677,9 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
         if(generalSettingsManager.getConfig().getDisplay().getVisualSettings().isUseMessageViewFixedWidthFont())
             messageContentView.setTypeface(Typeface.MONOSPACE);
         K9.getFontSizes().setViewTextSize(messageContentView, fontSize);
+        if (messageBodyEditorController != null) {
+            messageBodyEditorController.setFontSizeSp(fontSize == FontSizes.FONT_DEFAULT ? null : fontSize);
+        }
         K9.getFontSizes().setViewTextSize(signatureView, fontSize);
 
 

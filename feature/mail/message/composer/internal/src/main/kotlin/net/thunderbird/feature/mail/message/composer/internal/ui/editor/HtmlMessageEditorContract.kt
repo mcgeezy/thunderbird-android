@@ -57,6 +57,7 @@ internal interface HtmlMessageEditorContract {
         val containsComplexRawHtml: Boolean = false,
         val incognitoKeyboardEnabled: Boolean = false,
         val useFixedWidthFont: Boolean = false,
+        val fontSizeSp: Int? = null,
         val stashedRichContent: StashedRichContent? = null,
     )
 
@@ -136,6 +137,8 @@ internal interface HtmlMessageEditorContract {
         data class SetIncognitoKeyboard(val enabled: Boolean) : ContentEvent
 
         data class SetFixedWidthFont(val enabled: Boolean) : ContentEvent
+
+        data class SetFontSizeSp(val fontSizeSp: Int?) : ContentEvent
     }
 
     sealed interface Effect {

@@ -23,6 +23,7 @@ internal fun State.withNewContent(
     isToolbarVisible = isToolbarVisible,
     incognitoKeyboardEnabled = incognitoKeyboardEnabled,
     useFixedWidthFont = useFixedWidthFont,
+    fontSizeSp = fontSizeSp,
 )
 
 /** HTML the rich text editor can't represent is kept in the source surface so nothing gets lost. */

@@ -561,6 +561,25 @@ class HtmlMessageEditorViewModelTest {
         assertThat(preferences.isToolbarVisible()).isFalse()
     }
 
+    @Test
+    fun `should retain positive compose font size across content reloads and clear default sentinel`() {
+        // Arrange
+        val testSubject = createTestSubject()
+
+        // Act
+        testSubject.event(Event.SetFontSizeSp(22))
+        testSubject.event(Event.SetPlainText("Large accessibility text"))
+
+        // Assert
+        assertThat(testSubject.state.value.fontSizeSp).isEqualTo(22)
+
+        // Act — passing -1 or null resets to theme default
+        testSubject.event(Event.SetFontSizeSp(-1))
+
+        // Assert
+        assertThat(testSubject.state.value.fontSizeSp).isNull()
+    }
+
     private fun createTestSubject(text: String = "") = HtmlMessageEditorViewModel(
         codec = FakeHtmlEditorDocumentCodec(),
         sanitizer = FakeHtmlMessageBodySanitizer(),

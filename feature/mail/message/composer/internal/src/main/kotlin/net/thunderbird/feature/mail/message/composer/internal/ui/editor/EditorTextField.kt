@@ -3,6 +3,7 @@ package net.thunderbird.feature.mail.message.composer.internal.ui.editor
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
@@ -19,7 +20,6 @@ import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.TextFieldValue
-import net.thunderbird.components.ui.bolt.atom.text.TextBodyLarge
 import net.thunderbird.components.ui.bolt.theme.BoltTheme
 
 /**
@@ -71,7 +71,10 @@ internal fun EditorTextField(
                     .padding(horizontal = BoltTheme.spacings.default, vertical = BoltTheme.spacings.quarter),
             ) {
                 if (placeholder != null && value.text.isEmpty()) {
-                    TextBodyLarge(text = placeholder, color = BoltTheme.colors.onSurfaceVariant)
+                    BasicText(
+                        text = placeholder,
+                        style = textStyle.copy(color = BoltTheme.colors.onSurfaceVariant),
+                    )
                 }
                 innerTextField()
             }

@@ -192,6 +192,8 @@ internal class HtmlMessageEditorViewModel(
             is Event.SetIncognitoKeyboard -> current.copy(incognitoKeyboardEnabled = event.enabled)
 
             is Event.SetFixedWidthFont -> current.copy(useFixedWidthFont = event.enabled)
+
+            is Event.SetFontSizeSp -> current.copy(fontSizeSp = event.fontSizeSp?.takeIf { it > 0 })
         }
         // History must not lead back to content the host has replaced, except across temporary mode locks.
         val hostReplacedContent = event !is Event.SetEditorMode &&

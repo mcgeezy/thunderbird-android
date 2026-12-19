@@ -90,6 +90,10 @@ internal class ComposeMessageBodyEditorController(
         viewModel.event(Event.SetFixedWidthFont(enabled))
     }
 
+    override fun setFontSizeSp(fontSizeSp: Int?) {
+        viewModel.event(Event.SetFontSizeSp(fontSizeSp))
+    }
+
     override fun requestEditorFocus() {
         view.requestFocus()
         focusRequest.intValue++

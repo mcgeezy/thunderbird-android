@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -24,7 +25,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.TextFieldValue
-import net.thunderbird.components.ui.bolt.atom.text.TextBodyLarge
+import androidx.compose.ui.unit.sp
 import net.thunderbird.components.ui.bolt.theme.BoltTheme
 import net.thunderbird.feature.mail.message.composer.internal.R
 import net.thunderbird.feature.mail.message.composer.internal.domain.model.BlockType
@@ -48,7 +49,12 @@ internal fun EditorBlockField(
         codeBackground = BoltTheme.colors.surfaceContainerHighest,
     )
     Row(modifier = modifier.fillMaxWidth().blockDecoration(block.type)) {
-        BlockPrefix(document = state.document, blockIndex = blockIndex)
+        BlockPrefix(
+            document = state.document,
+            blockIndex = blockIndex,
+            useFixedWidthFont = state.useFixedWidthFont,
+            fontSizeSp = state.fontSizeSp,
+        )
         BlockTextInput(
             state = state,
             blockIndex = blockIndex,
@@ -100,7 +106,7 @@ private fun BlockTextInput(
             // A field losing focus collapses its selection. That must not make its block the active one.
             if (textChanged || isFocused) dispatch(newValue)
         },
-        textStyle = blockTextStyle(block.type, state.useFixedWidthFont),
+        textStyle = blockTextStyle(block.type, state.useFixedWidthFont, state.fontSizeSp),
         capitalization = KeyboardCapitalization.Sentences,
         placeholder = stringResource(R.string.message_composer_editor_placeholder)
             .takeIf { state.document.isEmpty() },
@@ -130,6 +136,8 @@ private fun Modifier.onBackspaceAtStart(selection: TextRange, action: () -> Unit
 private fun BlockPrefix(
     document: RichTextDocument,
     blockIndex: Int,
+    useFixedWidthFont: Boolean,
+    fontSizeSp: Int?,
 ) {
     val prefix = when (document.blocks[blockIndex].type) {
         BlockType.BulletListItem -> "•"
@@ -144,7 +152,11 @@ private fun BlockPrefix(
         else -> null
     }
     if (prefix != null) {
-        TextBodyLarge(text = prefix, modifier = Modifier.padding(end = BoltTheme.spacings.default))
+        BasicText(
+            text = prefix,
+            style = blockTextStyle(BlockType.Paragraph, useFixedWidthFont, fontSizeSp),
+            modifier = Modifier.padding(end = BoltTheme.spacings.default),
+        )
     }
 }
 
@@ -171,7 +183,11 @@ private fun Modifier.blockDecoration(type: BlockType): Modifier {
 }
 
 @Composable
-private fun blockTextStyle(type: BlockType, useFixedWidthFont: Boolean): TextStyle {
+private fun blockTextStyle(
+    type: BlockType,
+    useFixedWidthFont: Boolean,
+    fontSizeSp: Int?,
+): TextStyle {
     val style = when {
         type !is BlockType.Heading -> BoltTheme.typography.bodyLarge
         type.level == 1 -> BoltTheme.typography.headlineMedium
@@ -183,5 +199,21 @@ private fun blockTextStyle(type: BlockType, useFixedWidthFont: Boolean): TextSty
     return style.copy(
         color = BoltTheme.colors.onSurface,
         fontFamily = if (isMonospace) FontFamily.Monospace else style.fontFamily,
-    )
+    ).scaledToBodyFontSize(fontSizeSp)
+}
+
+@Composable
+internal fun TextStyle.scaledToBodyFontSize(fontSizeSp: Int?): TextStyle {
+    val targetBodySp = fontSizeSp?.takeIf { it > 0 } ?: return this
+    val baseBodySp = BoltTheme.typography.bodyLarge.fontSize.value
+    return if (!fontSize.isSp || baseBodySp <= 0f) {
+        copy(fontSize = targetBodySp.sp)
+    } else {
+        val scale = targetBodySp.toFloat() / baseBodySp
+        val scaledLineHeight = if (lineHeight.isSp) (lineHeight.value * scale).sp else lineHeight
+        copy(
+            fontSize = (fontSize.value * scale).sp,
+            lineHeight = scaledLineHeight,
+        )
+    }
 }
