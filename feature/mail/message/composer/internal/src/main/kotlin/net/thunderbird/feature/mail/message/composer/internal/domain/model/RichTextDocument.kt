@@ -23,17 +23,18 @@ internal data class RichTextDocument(
             } else {
                 orderedCounter = 0
             }
+            val formattedText = block.formatTextWithLinks()
             when (block.type) {
                 BlockType.Paragraph,
                 is BlockType.Heading,
                 BlockType.CodeBlock,
-                -> block.text
+                -> formattedText
 
-                BlockType.BulletListItem -> "• ${block.text}"
+                BlockType.BulletListItem -> "• $formattedText"
 
-                BlockType.NumberedListItem -> "$orderedCounter. ${block.text}"
+                BlockType.NumberedListItem -> "$orderedCounter. $formattedText"
 
-                BlockType.Blockquote -> block.text.lines().joinToString("\n") { line -> "> $line" }
+                BlockType.Blockquote -> formattedText.lines().joinToString("\n") { line -> "> $line" }
             }
         }
     }
@@ -105,4 +106,43 @@ internal sealed interface InlineStyle {
     data object Strikethrough : InlineStyle
     data object InlineCode : InlineStyle
     data class Link(val url: String) : InlineStyle
+}
+
+private const val ESTIMATED_URL_EXTRA_CHARS = 24
+
+private fun RichTextBlock.formatTextWithLinks(): String {
+    val linkSpans = if (type == BlockType.CodeBlock || text.isEmpty()) {
+        emptyList()
+    } else {
+        spans
+            .filter { it.style is InlineStyle.Link && it.end > it.start && it.end <= text.length }
+            .sortedWith(compareBy<InlineSpan> { it.start }.thenByDescending { it.end })
+    }
+    if (linkSpans.isEmpty()) return text
+
+    return buildString(text.length + linkSpans.size * ESTIMATED_URL_EXTRA_CHARS) {
+        var cursor = 0
+        for (span in linkSpans) {
+            if (span.start < cursor) continue
+            append(text, cursor, span.start)
+            val label = text.substring(span.start, span.end)
+            val url = (span.style as InlineStyle.Link).url
+            append(label)
+            if (shouldAppendPlainTextUrl(label = label, url = url)) {
+                append(" <")
+                append(url)
+                append('>')
+            }
+            cursor = span.end
+        }
+        append(text, cursor, text.length)
+    }
+}
+
+private fun shouldAppendPlainTextUrl(label: String, url: String): Boolean {
+    val trimmedLabel = label.trim()
+    if (trimmedLabel.isEmpty() || url.isBlank()) return false
+    return !trimmedLabel.equals(url, ignoreCase = true) &&
+        !url.equals("mailto:$trimmedLabel", ignoreCase = true) &&
+        !url.equals("tel:$trimmedLabel", ignoreCase = true)
 }

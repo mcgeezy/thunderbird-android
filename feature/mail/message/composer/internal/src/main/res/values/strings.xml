@@ -24,6 +24,7 @@
     <string name="message_composer_editor_show_html_source">HTML</string>
     <string name="message_composer_editor_show_rich_text">Rich text</string>
     <string name="message_composer_editor_link_dialog_title">Link</string>
+    <string name="message_composer_editor_link_dialog_text_label">Text to display</string>
     <string name="message_composer_editor_link_dialog_url_label">Web address</string>
     <string name="message_composer_editor_link_dialog_error">Enter a web, email, or phone link.</string>
     <string name="message_composer_editor_link_dialog_confirm_action">OK</string>

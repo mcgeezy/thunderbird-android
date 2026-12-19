@@ -49,6 +49,7 @@ internal interface HtmlMessageEditorContract {
         val canUndo: Boolean = false,
         val canRedo: Boolean = false,
         val showLinkDialog: Boolean = false,
+        val linkDialogInitialText: String = "",
         val linkDialogInitialUrl: String = "",
         val linkDialogError: Boolean = false,
         val showSimplifyHtmlWarningDialog: Boolean = false,
@@ -101,7 +102,7 @@ internal interface HtmlMessageEditorContract {
 
         data object OpenLinkDialog : LinkEvent
 
-        data class ConfirmLink(val url: String) : LinkEvent
+        data class ConfirmLink(val url: String, val displayText: String? = null) : LinkEvent
 
         data object RemoveLink : LinkEvent
 

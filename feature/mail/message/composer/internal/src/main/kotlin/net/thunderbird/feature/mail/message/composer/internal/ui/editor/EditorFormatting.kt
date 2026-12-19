@@ -85,8 +85,13 @@ private fun State.linkTargetRange(): IntRange {
 }
 
 internal fun State.openLinkDialog(): State = if (isFormattingAvailable) {
+    val range = linkTargetRange()
+    val initialText = document.blocks.getOrNull(activeBlockIndex)?.text
+        ?.substring(range.first, range.last)
+        .orEmpty()
     copy(
         showLinkDialog = true,
+        linkDialogInitialText = initialText,
         linkDialogInitialUrl = (linkAtCursor()?.style as? InlineStyle.Link)?.url.orEmpty(),
         linkDialogError = false,
     )
@@ -94,26 +99,36 @@ internal fun State.openLinkDialog(): State = if (isFormattingAvailable) {
     this
 }
 
-/** Links the selection or the link under the cursor to [url]. Without either, [url] is inserted as link text. */
-internal fun State.applyLink(url: String): State {
+/** Links the selection or the link under the cursor to [url], inserting or replacing [displayText] when supplied. */
+internal fun State.applyLink(url: String, displayText: String? = null): State {
+    val block = document.blocks.getOrNull(activeBlockIndex) ?: return this
     val range = linkTargetRange()
+    val currentText = block.text.substring(range.first, range.last)
+    val targetText = displayText?.takeIf { it.isNotBlank() } ?: currentText.ifEmpty { url }
     val link = InlineStyle.Link(url)
     val closed = copy(showLinkDialog = false, linkDialogError = false)
 
-    return if (range.first == range.last) {
-        val end = range.first + url.length
-        closed.updateActiveBlock { block ->
-            val edit = TextEdit(start = range.first, removed = 0, inserted = url.length)
-            block.copy(
-                text = block.text.substring(0, range.first) + url + block.text.substring(range.first),
-                spans = block.spans.applyEdit(edit, setOf(link)),
+    return if (range.first < range.last && targetText == currentText) {
+        closed.updateActiveBlock { currentBlock ->
+            val withoutLinks = currentBlock.spans.removeStyles(range.first, range.last) { it is InlineStyle.Link }
+            currentBlock.copy(spans = (withoutLinks + InlineSpan(range.first, range.last, link)).normalized())
+        }
+    } else {
+        val end = range.first + targetText.length
+        closed.updateActiveBlock { currentBlock ->
+            val removed = range.last - range.first
+            val inherited = if (removed > 0) {
+                currentBlock.spans.stylesCovering(range.first, range.last).filterNot { it is InlineStyle.Link }.toSet()
+            } else {
+                currentBlock.spans.stylesInheritedAt(range.first).filterNot { it is InlineStyle.Link }.toSet()
+            }
+            val edit = TextEdit(start = range.first, removed = removed, inserted = targetText.length)
+            currentBlock.copy(
+                text = currentBlock.text.substring(0, range.first) + targetText +
+                    currentBlock.text.substring(range.last),
+                spans = currentBlock.spans.applyEdit(edit, inherited + link),
             )
         }.copy(selectionStart = end, selectionEnd = end)
-    } else {
-        closed.updateActiveBlock { block ->
-            val withoutLinks = block.spans.removeStyles(range.first, range.last) { it is InlineStyle.Link }
-            block.copy(spans = (withoutLinks + InlineSpan(range.first, range.last, link)).normalized())
-        }
     }
 }
 

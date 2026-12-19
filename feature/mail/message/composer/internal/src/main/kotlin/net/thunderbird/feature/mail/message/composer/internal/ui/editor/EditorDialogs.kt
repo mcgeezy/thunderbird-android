@@ -2,7 +2,9 @@ package net.thunderbird.feature.mail.message.composer.internal.ui.editor
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -28,6 +30,7 @@ internal fun EditorDialogs(
 ) {
     when {
         state.showLinkDialog -> LinkDialog(
+            initialText = state.linkDialogInitialText,
             initialUrl = state.linkDialogInitialUrl,
             hasError = state.linkDialogError,
             onEvent = onEvent,
@@ -39,17 +42,27 @@ internal fun EditorDialogs(
 
 @Composable
 private fun LinkDialog(
+    initialText: String,
     initialUrl: String,
     hasError: Boolean,
     onEvent: (Event) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    var displayText by rememberSaveable { mutableStateOf(initialText) }
     var url by rememberSaveable { mutableStateOf(initialUrl) }
 
     BasicDialog(
         headlineText = stringResource(R.string.message_composer_editor_link_dialog_title),
         onDismissRequest = { onEvent(Event.DismissLinkDialog) },
-        content = { LinkUrlInput(url = url, onUrlChange = { url = it }, hasError = hasError) },
+        content = {
+            LinkDialogInputs(
+                displayText = displayText,
+                onDisplayTextChange = { displayText = it },
+                url = url,
+                onUrlChange = { url = it },
+                hasError = hasError,
+            )
+        },
         buttons = {
             if (initialUrl.isNotEmpty()) {
                 ButtonText(
@@ -64,7 +77,7 @@ private fun LinkDialog(
             )
             ButtonText(
                 text = stringResource(R.string.message_composer_editor_link_dialog_confirm_action),
-                onClick = { onEvent(Event.ConfirmLink(url)) },
+                onClick = { onEvent(Event.ConfirmLink(url = url, displayText = displayText)) },
             )
         },
         contentPadding = PaddingValues(horizontal = BoltTheme.spacings.triple),
@@ -73,13 +86,22 @@ private fun LinkDialog(
 }
 
 @Composable
-private fun LinkUrlInput(
+private fun LinkDialogInputs(
+    displayText: String,
+    onDisplayTextChange: (String) -> Unit,
     url: String,
     onUrlChange: (String) -> Unit,
     hasError: Boolean,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier) {
+        TextFieldOutlined(
+            value = displayText,
+            onValueChange = onDisplayTextChange,
+            label = stringResource(R.string.message_composer_editor_link_dialog_text_label),
+            modifier = Modifier.fillMaxWidth(),
+        )
+        Spacer(modifier = Modifier.height(BoltTheme.spacings.default))
         TextFieldOutlined(
             value = url,
             onValueChange = onUrlChange,

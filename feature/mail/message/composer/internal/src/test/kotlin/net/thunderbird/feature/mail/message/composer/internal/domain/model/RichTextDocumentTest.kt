@@ -79,6 +79,39 @@ class RichTextDocumentTest {
     }
 
     @Test
+    fun `toPlainText should append link URLs when different from visible text`() {
+        // Arrange
+        val document = RichTextDocument(
+            blocks = listOf(
+                RichTextBlock(
+                    type = BlockType.Paragraph,
+                    text = "Visit Thunderbird or https://example.org today",
+                    spans = listOf(
+                        InlineSpan(6, 17, InlineStyle.Link("https://thunderbird.net")),
+                        InlineSpan(21, 40, InlineStyle.Link("https://example.org")),
+                    ),
+                ),
+                RichTextBlock(
+                    type = BlockType.BulletListItem,
+                    text = "Email support@example.org",
+                    spans = listOf(
+                        InlineSpan(6, 25, InlineStyle.Link("mailto:support@example.org")),
+                    ),
+                ),
+            ),
+        )
+
+        // Act
+        val result = document.toPlainText()
+
+        // Assert
+        assertThat(result).isEqualTo(
+            "Visit Thunderbird <https://thunderbird.net> or https://example.org today\n" +
+                "• Email support@example.org",
+        )
+    }
+
+    @Test
     fun `fromPlainText should normalize line endings and preserve blank lines`() {
         // Arrange
         val emptyInput = ""

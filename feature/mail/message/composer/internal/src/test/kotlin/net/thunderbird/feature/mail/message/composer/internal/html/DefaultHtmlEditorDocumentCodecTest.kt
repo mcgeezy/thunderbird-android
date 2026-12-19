@@ -204,18 +204,19 @@ class DefaultHtmlEditorDocumentCodecTest {
     }
 
     @Test
-    fun `htmlToPlainText should preserve line breaks lists and blockquotes`() {
+    fun `htmlToPlainText should preserve line breaks lists blockquotes and link URLs`() {
         // Arrange
         // language=html
-        val html = "<h1>Heading</h1><p>First<br>Second</p><ul><li>Bullet</li></ul>" +
-            "<ol><li>One</li><li>Two</li></ol><blockquote>Quote A<br>Quote B</blockquote>"
+        val html = "<h1>Heading</h1><p>First<br><a href=\"https://thunderbird.net\">Second</a></p>" +
+            "<ul><li>Bullet</li></ul><ol><li>One</li><li>Two</li></ol>" +
+            "<blockquote>Quote A<br>Quote B</blockquote>"
 
         // Act
         val result = testSubject.htmlToPlainText(html)
 
         // Assert
         assertThat(result).isEqualTo(
-            "Heading\nFirst\nSecond\n• Bullet\n1. One\n2. Two\n> Quote A\n> Quote B",
+            "Heading\nFirst\nSecond <https://thunderbird.net>\n• Bullet\n1. One\n2. Two\n> Quote A\n> Quote B",
         )
     }
 

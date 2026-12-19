@@ -101,7 +101,7 @@ internal class HtmlMessageEditorViewModel(
                 if (url == null) {
                     publish(current.copy(linkDialogError = true))
                 } else if (current.isFormattingAvailable) {
-                    commit(current.applyLink(url))
+                    commit(current.applyLink(url = url, displayText = event.displayText))
                     emitEffect(Effect.RequestFocus)
                 }
             }

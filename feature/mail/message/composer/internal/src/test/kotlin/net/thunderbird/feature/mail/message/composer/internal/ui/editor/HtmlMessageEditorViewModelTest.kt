@@ -223,6 +223,36 @@ class HtmlMessageEditorViewModelTest {
     }
 
     @Test
+    fun `should insert custom display text when confirming link at collapsed cursor and update existing link text`() {
+        // Arrange
+        val testSubject = createTestSubject("Visit ")
+        testSubject.select(start = 6, end = 6)
+        testSubject.event(Event.OpenLinkDialog)
+
+        // Act
+        testSubject.event(Event.ConfirmLink(url = "thunderbird.net", displayText = "Thunderbird"))
+
+        // Assert
+        assertThat(testSubject.text()).isEqualTo("Visit Thunderbird")
+        assertThat(testSubject.spans())
+            .containsExactly(InlineSpan(6, 17, InlineStyle.Link("https://thunderbird.net")))
+        assertThat(testSubject.currentComposedBodyContent().plainText)
+            .isEqualTo("Visit Thunderbird <https://thunderbird.net>")
+
+        // Act — place cursor inside the existing link, reopen dialog, and rename display text
+        testSubject.select(start = 10, end = 10)
+        testSubject.event(Event.OpenLinkDialog)
+        assertThat(testSubject.state.value.linkDialogInitialText).isEqualTo("Thunderbird")
+        assertThat(testSubject.state.value.linkDialogInitialUrl).isEqualTo("https://thunderbird.net")
+        testSubject.event(Event.ConfirmLink(url = "https://k9mail.app", displayText = "K-9 Mail"))
+
+        // Assert
+        assertThat(testSubject.text()).isEqualTo("Visit K-9 Mail")
+        assertThat(testSubject.spans())
+            .containsExactly(InlineSpan(6, 14, InlineStyle.Link("https://k9mail.app")))
+    }
+
+    @Test
     fun `should only accept allowed link schemes`() {
         assertThat(normalizeLinkUrl("thunderbird.net")).isEqualTo("https://thunderbird.net")
         assertThat(normalizeLinkUrl("example.org:8080/path")).isEqualTo("https://example.org:8080/path")

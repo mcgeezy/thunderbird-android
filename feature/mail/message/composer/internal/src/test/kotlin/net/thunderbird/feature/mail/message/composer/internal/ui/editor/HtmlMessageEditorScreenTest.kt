@@ -97,4 +97,28 @@ class HtmlMessageEditorScreenTest : ComposeTest() {
         // Assert
         assertThat(events).containsExactly(Event.ConfirmSimplifyComplexHtml)
     }
+
+    @Test
+    fun `should submit display text and URL from link dialog`() = runComposeTest {
+        // Arrange
+        val events = mutableListOf<Event>()
+        setContentWithTheme {
+            HtmlMessageEditorContent(
+                state = State(showLinkDialog = true),
+                onEvent = { events.add(it) },
+                onFocusChange = {},
+            )
+        }
+
+        // Act
+        onNodeWithText(R.string.message_composer_editor_link_dialog_text_label).performTextInput("Thunderbird")
+        onNodeWithText(R.string.message_composer_editor_link_dialog_url_label)
+            .performTextInput("https://thunderbird.net")
+        onNodeWithText(R.string.message_composer_editor_link_dialog_confirm_action).performClick()
+
+        // Assert
+        assertThat(events).containsExactly(
+            Event.ConfirmLink(url = "https://thunderbird.net", displayText = "Thunderbird"),
+        )
+    }
 }
