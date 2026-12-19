@@ -11,6 +11,8 @@ import net.thunderbird.feature.mail.message.composer.internal.html.DefaultMessag
 import net.thunderbird.feature.mail.message.composer.internal.html.HtmlEditorDocumentCodec
 import net.thunderbird.feature.mail.message.composer.internal.signature.DefaultHtmlSignatureSanitizer
 import net.thunderbird.feature.mail.message.composer.internal.ui.editor.DefaultMessageBodyEditorViewFactory
+import net.thunderbird.feature.mail.message.composer.internal.ui.editor.EditorPreferences
+import net.thunderbird.feature.mail.message.composer.internal.ui.editor.SharedPreferencesEditorPreferences
 import net.thunderbird.feature.mail.message.composer.signature.HtmlSignatureSanitizer
 import org.koin.dsl.module
 
@@ -24,12 +26,14 @@ val featureMailMessageComposerDiModule = module {
     single<HtmlSignatureSanitizer> { DefaultHtmlSignatureSanitizer() }
     single<HtmlMessageBodySanitizer> { DefaultHtmlMessageBodySanitizer() }
     single<HtmlEditorDocumentCodec> { DefaultHtmlEditorDocumentCodec(sanitizer = get()) }
+    single<EditorPreferences> { SharedPreferencesEditorPreferences(context = get()) }
     factory<MessageBodyEditorViewFactory> {
         DefaultMessageBodyEditorViewFactory(
             themeProvider = get(),
             themeManager = get(),
             codec = get(),
             sanitizer = get(),
+            editorPreferences = get(),
         )
     }
 }

@@ -20,6 +20,7 @@ internal fun State.withNewContent(
     rawHtmlText = rawHtmlText,
     surfaceMode = surfaceMode,
     editorMode = editorMode,
+    isToolbarVisible = isToolbarVisible,
     incognitoKeyboardEnabled = incognitoKeyboardEnabled,
     useFixedWidthFont = useFixedWidthFont,
 )
@@ -36,14 +37,17 @@ internal fun State.withHtmlContent(
     }
 
     val result = codec.parseHtml(html)
+    val shouldShowToolbar = isToolbarVisible ||
+        result.containsUnsupportedComplexHtml ||
+        result.document.hasRichFormatting()
     return if (result.containsUnsupportedComplexHtml) {
         withNewContent(
             document = result.document,
             surfaceMode = SurfaceMode.RAW_HTML,
             rawHtmlText = result.sanitizedHtml,
-        ).copy(containsComplexRawHtml = true)
+        ).copy(containsComplexRawHtml = true, isToolbarVisible = shouldShowToolbar)
     } else {
-        withNewContent(result.document)
+        withNewContent(result.document).copy(isToolbarVisible = shouldShowToolbar)
     }
 }
 

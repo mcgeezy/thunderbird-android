@@ -529,6 +529,38 @@ class HtmlMessageEditorViewModelTest {
         assertThat(lockedSubject.text()).isEqualTo("- ")
     }
 
+    @Test
+    fun `should persist formatting toolbar visibility preference and auto-show on complex HTML`() {
+        // Arrange
+        val preferences = InMemoryEditorPreferences(toolbarVisible = true)
+        val firstSession = HtmlMessageEditorViewModel(
+            codec = FakeHtmlEditorDocumentCodec(),
+            sanitizer = FakeHtmlMessageBodySanitizer(),
+            editorPreferences = preferences,
+        )
+        assertThat(firstSession.state.value.isToolbarVisible).isTrue()
+
+        // Act — collapse toolbar in first session
+        firstSession.event(Event.ToggleToolbarVisibility)
+
+        // Assert
+        assertThat(firstSession.state.value.isToolbarVisible).isFalse()
+        assertThat(preferences.isToolbarVisible()).isFalse()
+
+        // New plain compose session respects persisted collapsed state
+        val secondSession = HtmlMessageEditorViewModel(
+            codec = FakeHtmlEditorDocumentCodec(),
+            sanitizer = FakeHtmlMessageBodySanitizer(),
+            editorPreferences = preferences,
+        )
+        assertThat(secondSession.state.value.isToolbarVisible).isFalse()
+
+        // Loading rich/complex HTML auto-shows toolbar for the active session without clobbering saved preference
+        secondSession.event(Event.SetHtmlContent("<table><tr><td>Rich draft</td></tr></table>"))
+        assertThat(secondSession.state.value.isToolbarVisible).isTrue()
+        assertThat(preferences.isToolbarVisible()).isFalse()
+    }
+
     private fun createTestSubject(text: String = "") = HtmlMessageEditorViewModel(
         codec = FakeHtmlEditorDocumentCodec(),
         sanitizer = FakeHtmlMessageBodySanitizer(),

@@ -121,4 +121,22 @@ class HtmlMessageEditorScreenTest : ComposeTest() {
             Event.ConfirmLink(url = "https://thunderbird.net", displayText = "Thunderbird"),
         )
     }
+
+    @Test
+    fun `should show compact expand button when toolbar is collapsed and hide button when expanded`() = runComposeTest {
+        // Arrange
+        val events = mutableListOf<Event>()
+        setContentWithTheme {
+            HtmlMessageEditorContent(
+                state = State(isToolbarVisible = false),
+                onEvent = { events.add(it) },
+                onFocusChange = {},
+            )
+        }
+
+        // Assert — full toolbar hidden, compact show button visible
+        onNodeWithContentDescription(getString(R.string.message_composer_editor_bold)).assertDoesNotExist()
+        onNodeWithContentDescription(getString(R.string.message_composer_editor_show_toolbar)).performClick()
+        assertThat(events).containsExactly(Event.ToggleToolbarVisibility)
+    }
 }

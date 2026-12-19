@@ -36,6 +36,13 @@ internal fun EditorToolbar(
             .fillMaxWidth()
             .horizontalScroll(rememberScrollState()),
     ) {
+        if (!isRawHtml) {
+            ToolbarAction(
+                imageVector = Icons.Outlined.ExpandLess,
+                description = R.string.message_composer_editor_hide_toolbar,
+                onClick = { onEvent(Event.ToggleToolbarVisibility) },
+            )
+        }
         ButtonText(
             text = stringResource(
                 if (isRawHtml) {

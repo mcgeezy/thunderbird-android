@@ -13,7 +13,10 @@ import net.thunderbird.feature.mail.message.composer.internal.ui.editor.HtmlMess
 internal class HtmlMessageEditorViewModel(
     private val codec: HtmlEditorDocumentCodec,
     private val sanitizer: HtmlMessageBodySanitizer,
-) : BaseViewModel<State, Event, Effect>(initialState = State()),
+    private val editorPreferences: EditorPreferences = InMemoryEditorPreferences(),
+) : BaseViewModel<State, Event, Effect>(
+    initialState = State(isToolbarVisible = editorPreferences.isToolbarVisible()),
+),
     HtmlMessageEditorContract.ViewModel {
 
     private val history = EditorHistory()
@@ -118,6 +121,12 @@ internal class HtmlMessageEditorViewModel(
                 leaveRawHtml(simplifyConfirmed = false)
             } else {
                 showSurface(current.toRawHtmlSurface(codec), contentModified = false)
+            }
+
+            Event.ToggleToolbarVisibility -> {
+                val visible = !current.isToolbarVisible
+                editorPreferences.setToolbarVisible(visible)
+                publish(current.copy(isToolbarVisible = visible))
             }
 
             Event.ConfirmSimplifyComplexHtml -> if (isRawHtml) leaveRawHtml(simplifyConfirmed = true)

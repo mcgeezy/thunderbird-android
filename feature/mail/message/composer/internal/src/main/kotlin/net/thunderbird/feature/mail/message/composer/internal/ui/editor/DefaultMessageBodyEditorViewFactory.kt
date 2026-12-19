@@ -14,6 +14,7 @@ internal class DefaultMessageBodyEditorViewFactory(
     private val themeManager: ThemeManager,
     private val codec: HtmlEditorDocumentCodec,
     private val sanitizer: HtmlMessageBodySanitizer,
+    private val editorPreferences: EditorPreferences,
 ) : MessageBodyEditorViewFactory {
     override fun create(
         context: Context,
@@ -21,7 +22,11 @@ internal class DefaultMessageBodyEditorViewFactory(
     ): MessageBodyEditorController = ComposeMessageBodyEditorController(
         context = context,
         listener = listener,
-        viewModel = HtmlMessageEditorViewModel(codec = codec, sanitizer = sanitizer),
+        viewModel = HtmlMessageEditorViewModel(
+            codec = codec,
+            sanitizer = sanitizer,
+            editorPreferences = editorPreferences,
+        ),
         themeProvider = themeProvider,
         themeManager = themeManager,
     )
