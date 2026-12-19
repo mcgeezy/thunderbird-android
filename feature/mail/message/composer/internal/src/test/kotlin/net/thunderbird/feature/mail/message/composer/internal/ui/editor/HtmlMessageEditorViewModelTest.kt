@@ -466,6 +466,69 @@ class HtmlMessageEditorViewModelTest {
         assertThat(testSubject.state.value.selectionEnd).isEqualTo(8)
     }
 
+    @Test
+    fun `should convert Markdown prefixes typed at start of paragraph and undo back to literal text`() {
+        // Arrange
+        val cases = listOf(
+            listOf("-", "- ") to BlockType.BulletListItem,
+            listOf("*", "* ") to BlockType.BulletListItem,
+            listOf("1", "1.", "1. ") to BlockType.NumberedListItem,
+            listOf(">", "> ") to BlockType.Blockquote,
+            listOf("#", "# ") to BlockType.Heading(1),
+            listOf("#", "##", "## ") to BlockType.Heading(2),
+            listOf("#", "##", "###", "### ") to BlockType.Heading(3),
+            listOf("`", "``", "```") to BlockType.CodeBlock,
+        )
+
+        for ((keystrokes, expectedType) in cases) {
+            val testSubject = createTestSubject()
+            val literalBeforeTrigger = keystrokes.dropLast(1).last()
+
+            // Act
+            keystrokes.forEach { testSubject.type(it) }
+
+            // Assert
+            assertThat(testSubject.state.value.activeBlockType).isEqualTo(expectedType)
+            assertThat(testSubject.text()).isEmpty()
+
+            // Undo restores the literal characters typed before conversion
+            testSubject.event(Event.Undo)
+            assertThat(testSubject.state.value.activeBlockType).isEqualTo(BlockType.Paragraph)
+            assertThat(testSubject.text()).isEqualTo(literalBeforeTrigger)
+        }
+    }
+
+    @Test
+    fun `should shift spans when Markdown prefix is typed before styled text and ignore paste or plain-text lock`() {
+        // Arrange — styled text already in paragraph, user types "- " at index 0
+        val testSubject = createTestSubject("Hello")
+        testSubject.select(start = 0, end = 5)
+        testSubject.event(Event.ToggleInlineStyle(InlineStyle.Bold))
+        testSubject.event(Event.BlockTextChanged(0, "-Hello", 1, 1))
+
+        // Act
+        testSubject.event(Event.BlockTextChanged(0, "- Hello", 2, 2))
+
+        // Assert
+        assertThat(testSubject.state.value.activeBlockType).isEqualTo(BlockType.BulletListItem)
+        assertThat(testSubject.text()).isEqualTo("Hello")
+        assertThat(testSubject.spans()).containsExactly(InlineSpan(0, 5, InlineStyle.Bold))
+
+        // Pasting "- pasted item" at once keeps cursor at end and does not strip prefix
+        val pasteSubject = createTestSubject()
+        pasteSubject.type("- pasted item")
+        assertThat(pasteSubject.state.value.activeBlockType).isEqualTo(BlockType.Paragraph)
+        assertThat(pasteSubject.text()).isEqualTo("- pasted item")
+
+        // Plain-text locked mode never converts Markdown prefixes
+        val lockedSubject = createTestSubject()
+        lockedSubject.event(Event.SetEditorMode(MessageBodyEditorMode.PLAIN_TEXT_LOCKED))
+        lockedSubject.type("-")
+        lockedSubject.type("- ")
+        assertThat(lockedSubject.state.value.activeBlockType).isEqualTo(BlockType.Paragraph)
+        assertThat(lockedSubject.text()).isEqualTo("- ")
+    }
+
     private fun createTestSubject(text: String = "") = HtmlMessageEditorViewModel(
         codec = FakeHtmlEditorDocumentCodec(),
         sanitizer = FakeHtmlMessageBodySanitizer(),

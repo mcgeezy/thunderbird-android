@@ -42,6 +42,9 @@ private fun State.applyTextChange(block: RichTextBlock, text: String): State {
     )
     val keepsLineBreaks = editorMode == MessageBodyEditorMode.PLAIN_TEXT_LOCKED || block.type == BlockType.CodeBlock
     val consumed = copy(pendingInlineStyles = if (edit.inserted > 0) emptySet() else pendingInlineStyles)
+    consumed.tryApplyMarkdownBlockShortcut(originalBlock = block, updatedBlock = updated, edit = edit)?.let {
+        return it
+    }
 
     return when {
         keepsLineBreaks || '\n' !in text -> consumed.copy(
