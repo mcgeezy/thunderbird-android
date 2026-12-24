@@ -1,9 +1,14 @@
 package net.thunderbird.feature.mail.message.composer.internal.ui.editor
 
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.unit.Density
 import app.k9mail.core.ui.compose.testing.ComposeTest
 import app.k9mail.core.ui.compose.testing.onNodeWithContentDescription
 import app.k9mail.core.ui.compose.testing.onNodeWithTag
@@ -12,11 +17,14 @@ import app.k9mail.core.ui.compose.testing.setContentWithTheme
 import assertk.assertThat
 import assertk.assertions.containsExactly
 import assertk.assertions.isEqualTo
+import assertk.assertions.isTrue
 import kotlin.test.Test
 import net.thunderbird.feature.mail.message.composer.editor.MessageBodyEditorMode
 import net.thunderbird.feature.mail.message.composer.internal.R
 import net.thunderbird.feature.mail.message.composer.internal.domain.model.BlockType
 import net.thunderbird.feature.mail.message.composer.internal.domain.model.InlineStyle
+import net.thunderbird.feature.mail.message.composer.internal.domain.model.RichTextBlock
+import net.thunderbird.feature.mail.message.composer.internal.domain.model.RichTextDocument
 import net.thunderbird.feature.mail.message.composer.internal.ui.editor.HtmlMessageEditorContract.Event
 import net.thunderbird.feature.mail.message.composer.internal.ui.editor.HtmlMessageEditorContract.State
 
@@ -121,6 +129,80 @@ class HtmlMessageEditorScreenTest : ComposeTest() {
         assertThat(events).containsExactly(
             Event.ConfirmLink(url = "https://thunderbird.net", displayText = "Thunderbird"),
         )
+    }
+
+    @Test
+    fun `collapsed button should not overlap the second paragraph`() = runComposeTest {
+        // Arrange
+        val testSubject = State(document = RichTextDocument.fromPlainText("A\nB"), isToolbarVisible = false)
+        setContentWithTheme {
+            HtmlMessageEditorContent(state = testSubject, onEvent = {}, onFocusChange = {})
+        }
+
+        // Act
+        val toggle = onNodeWithContentDescription(getString(R.string.message_composer_editor_show_toolbar))
+            .fetchSemanticsNode().boundsInRoot
+        val second = onNodeWithText("B").fetchSemanticsNode().boundsInRoot
+
+        // Assert
+        assertThat(second.top >= toggle.bottom || second.right <= toggle.left).isTrue()
+    }
+
+    @Test
+    fun `collapse and undo should stay visible when scrolling to the last action`() = runComposeTest {
+        // Arrange
+        setContentWithTheme {
+            HtmlMessageEditorContent(state = State(canUndo = true), onEvent = {}, onFocusChange = {})
+        }
+
+        // Act
+        onNodeWithContentDescription(getString(R.string.message_composer_editor_clear_formatting)).performScrollTo()
+
+        // Assert
+        onNodeWithContentDescription(getString(R.string.message_composer_editor_hide_toolbar)).assertIsDisplayed()
+        onNodeWithContentDescription(getString(R.string.message_composer_editor_undo)).assertIsDisplayed()
+    }
+
+    @Test
+    fun `headings list markers and link inputs should remain accessible at large font scales`() = runComposeTest {
+        // Arrange
+        val scale = mutableFloatStateOf(1.5f)
+        val testSubject = mutableStateOf(
+            State(
+                document = RichTextDocument(
+                    listOf(
+                        RichTextBlock(BlockType.Heading(1), "Title"),
+                        RichTextBlock(BlockType.NumberedListItem, "Item"),
+                    ),
+                ),
+                fontSizeSp = 22,
+            ),
+        )
+        setContentWithTheme {
+            val density = Density(LocalDensity.current.density, fontScale = scale.floatValue)
+            CompositionLocalProvider(LocalDensity provides density) {
+                HtmlMessageEditorContent(state = testSubject.value, onEvent = {}, onFocusChange = {})
+            }
+        }
+
+        for (fontScale in listOf(1.5f, 2f)) {
+            // Act
+            runOnIdle {
+                scale.floatValue = fontScale
+                testSubject.value = testSubject.value.copy(showLinkDialog = false)
+            }
+
+            // Assert
+            onNodeWithText("Title").assertIsDisplayed()
+            onNodeWithText("1.").assertIsDisplayed()
+            onNodeWithText("Item").assertIsDisplayed()
+            runOnIdle { testSubject.value = testSubject.value.copy(showLinkDialog = true) }
+            onNodeWithText(R.string.message_composer_editor_link_dialog_text_label)
+                .performScrollTo().assertIsDisplayed()
+            onNodeWithText(R.string.message_composer_editor_link_dialog_url_label)
+                .performScrollTo().assertIsDisplayed()
+            onNodeWithText(R.string.message_composer_editor_link_dialog_confirm_action).assertIsDisplayed()
+        }
     }
 
     @Test

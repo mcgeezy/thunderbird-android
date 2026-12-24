@@ -21,6 +21,7 @@ import net.thunderbird.feature.mail.message.composer.editor.MessageBodyEditorMod
 import net.thunderbird.feature.mail.message.composer.internal.domain.model.BlockType
 import net.thunderbird.feature.mail.message.composer.internal.domain.model.InlineSpan
 import net.thunderbird.feature.mail.message.composer.internal.domain.model.InlineStyle
+import net.thunderbird.feature.mail.message.composer.internal.html.DefaultHtmlEditorDocumentCodec
 import net.thunderbird.feature.mail.message.composer.internal.ui.editor.HtmlMessageEditorContract.Effect
 import net.thunderbird.feature.mail.message.composer.internal.ui.editor.HtmlMessageEditorContract.Event
 import net.thunderbird.feature.mail.message.composer.internal.ui.editor.HtmlMessageEditorContract.SurfaceMode
@@ -681,6 +682,24 @@ class HtmlMessageEditorViewModelTest {
         assertThat(testSubject.state.value.activeBlockType).isEqualTo(BlockType.Paragraph)
         testSubject.event(Event.Undo)
         assertThat(testSubject.text()).isEqualTo("sample\n``")
+    }
+
+    @Test
+    fun `a rich draft should respect the collapsed toolbar preference`() {
+        // Arrange
+        val sanitizer = FakeHtmlMessageBodySanitizer()
+        val testSubject = HtmlMessageEditorViewModel(
+            codec = DefaultHtmlEditorDocumentCodec(sanitizer),
+            sanitizer = sanitizer,
+            editorPreferences = InMemoryEditorPreferences(toolbarVisible = false),
+        )
+
+        // Act
+        testSubject.event(Event.SetHtmlContent("<p><strong>Rich</strong></p>"))
+
+        // Assert
+        assertThat(testSubject.state.value.document.hasRichFormatting()).isTrue()
+        assertThat(testSubject.state.value.isToolbarVisible).isFalse()
     }
 
     @Test

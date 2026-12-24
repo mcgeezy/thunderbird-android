@@ -3,6 +3,7 @@ package net.thunderbird.feature.mail.message.composer.internal.ui.editor
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.runtime.Composable
@@ -101,7 +102,9 @@ private fun EditorSurface(
             state.document.blocks.indices.forEach { index ->
                 key(index) {
                     val blockModifier = if (reserveTrailingToggleSpace && index == 0) {
-                        Modifier.padding(end = BoltTheme.sizes.minTouchTarget)
+                        Modifier
+                            .heightIn(min = BoltTheme.sizes.minTouchTarget)
+                            .padding(end = BoltTheme.sizes.minTouchTarget)
                     } else {
                         Modifier
                     }

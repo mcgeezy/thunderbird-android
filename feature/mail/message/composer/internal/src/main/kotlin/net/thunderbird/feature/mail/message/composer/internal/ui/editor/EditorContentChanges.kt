@@ -41,17 +41,14 @@ internal fun State.withHtmlContent(
     }
 
     val result = codec.parseHtml(html)
-    val shouldShowToolbar = isToolbarVisible ||
-        result.containsUnsupportedComplexHtml ||
-        result.document.hasRichFormatting()
     return if (result.containsUnsupportedComplexHtml) {
         withNewContent(
             document = result.document,
             surfaceMode = SurfaceMode.RAW_HTML,
             rawHtmlText = result.sanitizedHtml,
-        ).copy(containsComplexRawHtml = true, isToolbarVisible = shouldShowToolbar)
+        ).copy(containsComplexRawHtml = true, isToolbarVisible = true)
     } else {
-        withNewContent(result.document).copy(isToolbarVisible = shouldShowToolbar)
+        withNewContent(result.document)
     }
 }
 

@@ -1,11 +1,15 @@
 package net.thunderbird.feature.mail.message.composer.internal.ui.editor
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -64,21 +68,23 @@ private fun LinkDialog(
             )
         },
         buttons = {
-            if (initialUrl.isNotEmpty()) {
+            FlowRow(horizontalArrangement = Arrangement.End) {
+                if (initialUrl.isNotEmpty()) {
+                    ButtonText(
+                        text = stringResource(R.string.message_composer_editor_link_dialog_remove_action),
+                        onClick = { onEvent(Event.RemoveLink) },
+                        color = BoltTheme.colors.error,
+                    )
+                }
                 ButtonText(
-                    text = stringResource(R.string.message_composer_editor_link_dialog_remove_action),
-                    onClick = { onEvent(Event.RemoveLink) },
-                    color = BoltTheme.colors.error,
+                    text = stringResource(R.string.message_composer_editor_link_dialog_cancel_action),
+                    onClick = { onEvent(Event.DismissLinkDialog) },
+                )
+                ButtonText(
+                    text = stringResource(R.string.message_composer_editor_link_dialog_confirm_action),
+                    onClick = { onEvent(Event.ConfirmLink(url = url, displayText = displayText)) },
                 )
             }
-            ButtonText(
-                text = stringResource(R.string.message_composer_editor_link_dialog_cancel_action),
-                onClick = { onEvent(Event.DismissLinkDialog) },
-            )
-            ButtonText(
-                text = stringResource(R.string.message_composer_editor_link_dialog_confirm_action),
-                onClick = { onEvent(Event.ConfirmLink(url = url, displayText = displayText)) },
-            )
         },
         contentPadding = PaddingValues(horizontal = BoltTheme.spacings.triple),
         modifier = modifier,
@@ -94,7 +100,7 @@ private fun LinkDialogInputs(
     hasError: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    Column(modifier = modifier) {
+    Column(modifier = modifier.verticalScroll(rememberScrollState())) {
         TextFieldOutlined(
             value = displayText,
             onValueChange = onDisplayTextChange,

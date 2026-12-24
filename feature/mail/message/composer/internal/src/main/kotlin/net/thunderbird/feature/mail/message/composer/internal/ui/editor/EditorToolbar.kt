@@ -32,9 +32,7 @@ internal fun EditorToolbar(
 
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        modifier = modifier
-            .fillMaxWidth()
-            .horizontalScroll(rememberScrollState()),
+        modifier = modifier.fillMaxWidth(),
     ) {
         if (!isRawHtml) {
             ToolbarAction(
@@ -43,33 +41,38 @@ internal fun EditorToolbar(
                 onClick = { onEvent(Event.ToggleToolbarVisibility) },
             )
         }
-        ButtonText(
-            text = stringResource(
-                if (isRawHtml) {
-                    R.string.message_composer_editor_show_rich_text
-                } else {
-                    R.string.message_composer_editor_show_html_source
-                },
-            ),
-            onClick = { onEvent(Event.ToggleRawHtmlMode) },
-        )
         ToolbarAction(
             imageVector = Icons.Outlined.Undo,
             description = R.string.message_composer_editor_undo,
             onClick = { onEvent(Event.Undo) },
             enabled = state.canUndo,
         )
-        ToolbarAction(
-            imageVector = Icons.Outlined.Redo,
-            description = R.string.message_composer_editor_redo,
-            onClick = { onEvent(Event.Redo) },
-            enabled = state.canRedo,
-        )
-        if (!isRawHtml) {
-            InlineStyleActions(state = state, onEvent = onEvent)
-            BlockTypeActions(state = state, onEvent = onEvent)
-            LinkActions(state = state, onEvent = onEvent)
-            MarkdownAction(state = state, onEvent = onEvent)
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.weight(1f).horizontalScroll(rememberScrollState()),
+        ) {
+            ButtonText(
+                text = stringResource(
+                    if (isRawHtml) {
+                        R.string.message_composer_editor_show_rich_text
+                    } else {
+                        R.string.message_composer_editor_show_html_source
+                    },
+                ),
+                onClick = { onEvent(Event.ToggleRawHtmlMode) },
+            )
+            ToolbarAction(
+                imageVector = Icons.Outlined.Redo,
+                description = R.string.message_composer_editor_redo,
+                onClick = { onEvent(Event.Redo) },
+                enabled = state.canRedo,
+            )
+            if (!isRawHtml) {
+                InlineStyleActions(state = state, onEvent = onEvent)
+                BlockTypeActions(state = state, onEvent = onEvent)
+                LinkActions(state = state, onEvent = onEvent)
+                MarkdownAction(state = state, onEvent = onEvent)
+            }
         }
     }
 }
