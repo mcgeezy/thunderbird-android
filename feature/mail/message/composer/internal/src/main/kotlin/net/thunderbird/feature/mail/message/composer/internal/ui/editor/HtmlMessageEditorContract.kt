@@ -4,6 +4,7 @@ import net.thunderbird.core.ui.contract.mvi.UnidirectionalViewModel
 import net.thunderbird.feature.mail.message.composer.editor.MessageBodyEditorMode
 import net.thunderbird.feature.mail.message.composer.internal.domain.model.BlockType
 import net.thunderbird.feature.mail.message.composer.internal.domain.model.InlineStyle
+import net.thunderbird.feature.mail.message.composer.internal.domain.model.PlainTextBody
 import net.thunderbird.feature.mail.message.composer.internal.domain.model.RichTextDocument
 
 internal interface HtmlMessageEditorContract {
@@ -18,7 +19,7 @@ internal interface HtmlMessageEditorContract {
         val rawHtmlText: String,
         val surfaceMode: SurfaceMode,
         val containsComplexRawHtml: Boolean,
-        val lockedPlainText: String,
+        val lockedPlainText: PlainTextBody,
     )
 
     interface ViewModel : UnidirectionalViewModel<State, Event, Effect>

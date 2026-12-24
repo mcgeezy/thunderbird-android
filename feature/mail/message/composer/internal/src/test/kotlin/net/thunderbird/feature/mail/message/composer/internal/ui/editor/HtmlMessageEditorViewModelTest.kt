@@ -580,6 +580,76 @@ class HtmlMessageEditorViewModelTest {
         assertThat(testSubject.state.value.fontSizeSp).isNull()
     }
 
+    @Test
+    fun `cursor should follow expanded links and list prefixes in both directions`() {
+        // Arrange
+        val testSubject = createTestSubject("Docs now\nMore")
+        testSubject.select(0, 4)
+        testSubject.event(Event.ConfirmLink("example.org/docs"))
+        testSubject.event(Event.ToggleBlockType(BlockType.BulletListItem))
+        testSubject.event(Event.SetCursorPosition(13))
+
+        // Act
+        testSubject.event(Event.SetEditorMode(MessageBodyEditorMode.PLAIN_TEXT_LOCKED))
+
+        // Assert
+        assertThat(testSubject.text()).isEqualTo("• Docs <https://example.org/docs> now\nMore")
+        assertThat(testSubject.state.value.selectionStart).isEqualTo(testSubject.text().length)
+
+        // Act
+        testSubject.event(Event.SetCursorPosition(testSubject.text().indexOf("now")))
+        testSubject.event(Event.SetEditorMode(MessageBodyEditorMode.RICH_HTML_AVAILABLE))
+
+        // Assert
+        assertThat(testSubject.currentComposedBodyContent().cursorPosition).isEqualTo(5)
+    }
+
+    @Test
+    fun `editing a URL should update an unchanged URL label but preserve custom text`() {
+        // Arrange
+        val testSubject = createTestSubject()
+        testSubject.event(Event.ConfirmLink("example.org"))
+        testSubject.event(Event.OpenLinkDialog)
+
+        // Act
+        testSubject.event(Event.ConfirmLink("example.com", "https://example.org"))
+
+        // Assert
+        assertThat(testSubject.text()).isEqualTo("https://example.com")
+        testSubject.event(Event.ConfirmLink("example.net", "Custom"))
+        testSubject.event(Event.ConfirmLink("example.org", "Custom"))
+        assertThat(testSubject.text()).isEqualTo("Custom")
+    }
+
+    @Test
+    fun `plain text should preserve case sensitive destinations and code block links`() {
+        // Arrange
+        val testSubject = createTestSubject()
+        testSubject.event(Event.ConfirmLink("example.org/Report", "https://example.org/report"))
+        val expected = "https://example.org/report <https://example.org/Report>"
+
+        // Act
+        val plainText = testSubject.currentComposedBodyContent().plainText
+        testSubject.event(Event.ToggleBlockType(BlockType.CodeBlock))
+
+        // Assert
+        assertThat(plainText).isEqualTo(expected)
+        assertThat(testSubject.currentComposedBodyContent().plainText).isEqualTo(expected)
+    }
+
+    @Test
+    fun `code block links should include the URL in plain text`() {
+        // Arrange
+        val testSubject = createTestSubject()
+        testSubject.event(Event.ToggleBlockType(BlockType.CodeBlock))
+
+        // Act
+        testSubject.event(Event.ConfirmLink("example.org", "Docs"))
+
+        // Assert
+        assertThat(testSubject.currentComposedBodyContent().plainText).isEqualTo("Docs <https://example.org>")
+    }
+
     private fun createTestSubject(text: String = "") = HtmlMessageEditorViewModel(
         codec = FakeHtmlEditorDocumentCodec(),
         sanitizer = FakeHtmlMessageBodySanitizer(),

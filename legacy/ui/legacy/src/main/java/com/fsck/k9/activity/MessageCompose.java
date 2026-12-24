@@ -2004,7 +2004,7 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
             return;
         }
         boolean hasRichBodyFormatting = messageBodyEditorController != null
-                && messageBodyEditorController.getContent().getHasRichFormatting();
+                && messageBodyEditorController.hasRichFormatting();
         lastKnownHasRichFormatting = hasRichBodyFormatting;
         SimpleMessageFormat messageFormat = messageFormatDecider.decide(
                 account.getMessageFormat(),

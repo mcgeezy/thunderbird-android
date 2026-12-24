@@ -13,6 +13,9 @@ interface MessageBodyEditorController {
 
     fun getContent(): ComposedBodyContent
 
+    /** Whether the current body requires HTML, without building the outgoing message. */
+    fun hasRichFormatting(): Boolean
+
     fun isEmpty(): Boolean
 
     fun setPlainText(text: String)

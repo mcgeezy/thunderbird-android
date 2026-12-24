@@ -3,7 +3,9 @@ package net.thunderbird.feature.mail.message.composer.internal.ui.editor
 import net.thunderbird.feature.mail.message.composer.editor.MessageBodyEditorMode
 import net.thunderbird.feature.mail.message.composer.html.HtmlMessageBodySanitizer
 import net.thunderbird.feature.mail.message.composer.internal.domain.model.BlockType
+import net.thunderbird.feature.mail.message.composer.internal.domain.model.PlainTextBody
 import net.thunderbird.feature.mail.message.composer.internal.domain.model.RichTextDocument
+import net.thunderbird.feature.mail.message.composer.internal.domain.model.renderPlainText
 import net.thunderbird.feature.mail.message.composer.internal.html.HtmlEditorDocumentCodec
 import net.thunderbird.feature.mail.message.composer.internal.html.HtmlParseResult
 import net.thunderbird.feature.mail.message.composer.internal.ui.editor.HtmlMessageEditorContract.StashedRichContent
@@ -60,9 +62,9 @@ internal fun State.withEditorMode(
     if (mode == editorMode) return this
 
     val plainText = if (surfaceMode == SurfaceMode.RAW_HTML) {
-        codec.htmlToPlainText(sanitizer.sanitize(rawHtmlText))
+        PlainTextBody(codec.htmlToPlainText(sanitizer.sanitize(rawHtmlText)))
     } else {
-        document.toPlainText()
+        document.renderPlainText()
     }
     val cursor = if (surfaceMode == SurfaceMode.RAW_HTML) 0 else document.globalOffset(activeBlockIndex, selectionStart)
     val stashed = stashedRichContent
@@ -77,12 +79,12 @@ internal fun State.withEditorMode(
                 lockedPlainText = plainText,
             )
             copy(editorMode = mode)
-                .withNewContent(plainTextDocument(plainText, mode))
+                .withNewContent(plainTextDocument(plainText.text, mode))
                 .copy(stashedRichContent = savedRich)
-                .withCursorPosition(cursor)
+                .withCursorPosition(plainText.plainOffset(cursor))
         }
 
-        stashed != null && plainText == stashed.lockedPlainText -> {
+        stashed != null && plainText.text == stashed.lockedPlainText.text -> {
             copy(editorMode = mode)
                 .withNewContent(
                     document = stashed.document,
@@ -93,12 +95,12 @@ internal fun State.withEditorMode(
                     containsComplexRawHtml = stashed.containsComplexRawHtml,
                     stashedRichContent = null,
                 )
-                .withCursorPosition(cursor)
+                .withCursorPosition(stashed.lockedPlainText.richOffset(cursor))
         }
 
         else -> {
             copy(editorMode = mode)
-                .withNewContent(plainTextDocument(plainText, mode))
+                .withNewContent(plainTextDocument(plainText.text, mode))
                 .withCursorPosition(cursor)
         }
     }

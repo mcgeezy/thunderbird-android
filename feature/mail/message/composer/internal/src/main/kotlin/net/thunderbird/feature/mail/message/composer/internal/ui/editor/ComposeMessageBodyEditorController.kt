@@ -57,6 +57,8 @@ internal class ComposeMessageBodyEditorController(
 
     override fun getContent(): ComposedBodyContent = viewModel.currentComposedBodyContent()
 
+    override fun hasRichFormatting(): Boolean = viewModel.state.value.hasRichContent()
+
     override fun isEmpty(): Boolean {
         val state = viewModel.state.value
         return if (state.surfaceMode == SurfaceMode.RAW_HTML) {

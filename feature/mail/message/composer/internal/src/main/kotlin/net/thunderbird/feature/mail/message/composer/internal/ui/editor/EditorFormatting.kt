@@ -104,7 +104,12 @@ internal fun State.applyLink(url: String, displayText: String? = null): State {
     val block = document.blocks.getOrNull(activeBlockIndex) ?: return this
     val range = linkTargetRange()
     val currentText = block.text.substring(range.first, range.last)
-    val targetText = displayText?.takeIf { it.isNotBlank() } ?: currentText.ifEmpty { url }
+    val followsUrl = currentText == (linkAtCursor()?.style as? InlineStyle.Link)?.url
+    val targetText = when {
+        !displayText.isNullOrBlank() && displayText != currentText -> displayText
+        followsUrl || currentText.isEmpty() -> url
+        else -> currentText
+    }
     val link = InlineStyle.Link(url)
     val closed = copy(showLinkDialog = false, linkDialogError = false)
 
