@@ -112,6 +112,37 @@ class RichTextDocumentTest {
     }
 
     @Test
+    fun `generated quote prefixes and URLs should map back to the original caret`() {
+        // Arrange
+        val testSubject = RichTextDocument(
+            blocks = listOf(
+                RichTextBlock(
+                    type = BlockType.Blockquote,
+                    text = "A\nB",
+                    spans = listOf(
+                        InlineSpan(0, 1, InlineStyle.Link("https://example.org/A")),
+                        InlineSpan(2, 3, InlineStyle.Link("https://example.org/B")),
+                    ),
+                ),
+            ),
+        )
+
+        // Act
+        val body = testSubject.renderPlainText()
+
+        // Assert
+        assertThat(body.text).isEqualTo("> A <https://example.org/A>\n> B <https://example.org/B>")
+        assertThat(body.plainOffset(0)).isEqualTo(2)
+        assertThat(body.plainOffset(1)).isEqualTo(body.text.indexOf('\n'))
+        assertThat(body.richOffset(body.text.indexOf("https"))).isEqualTo(1)
+        assertThat(body.plainOffset(2)).isEqualTo(body.text.indexOf('B'))
+        assertThat(body.plainOffset(3)).isEqualTo(body.text.length)
+        for (caret in 0..3) {
+            assertThat(body.richOffset(body.plainOffset(caret))).isEqualTo(caret)
+        }
+    }
+
+    @Test
     fun `fromPlainText should normalize line endings and preserve blank lines`() {
         // Arrange
         val emptyInput = ""
