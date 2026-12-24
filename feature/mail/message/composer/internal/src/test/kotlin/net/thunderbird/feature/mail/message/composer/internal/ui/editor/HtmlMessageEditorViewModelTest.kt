@@ -650,6 +650,61 @@ class HtmlMessageEditorViewModelTest {
         assertThat(testSubject.currentComposedBodyContent().plainText).isEqualTo("Docs <https://example.org>")
     }
 
+    @Test
+    fun `pasting a complete Markdown marker should keep it literal`() {
+        for (marker in listOf("- ", "1. ", "# ", "> ", "```")) {
+            // Arrange
+            val testSubject = createTestSubject()
+
+            // Act
+            testSubject.type(marker)
+
+            // Assert
+            assertThat(testSubject.text()).isEqualTo(marker)
+            assertThat(testSubject.state.value.activeBlockType).isEqualTo(BlockType.Paragraph)
+        }
+    }
+
+    @Test
+    fun `typing a closing fence should leave code intact and move to a new paragraph`() {
+        // Arrange
+        val testSubject = createTestSubject()
+        testSubject.event(Event.ToggleBlockType(BlockType.CodeBlock))
+        testSubject.type("sample\n``")
+
+        // Act
+        testSubject.type("sample\n```")
+
+        // Assert
+        assertThat(testSubject.text()).isEqualTo("sample")
+        assertThat(testSubject.state.value.activeBlockIndex).isEqualTo(1)
+        assertThat(testSubject.state.value.activeBlockType).isEqualTo(BlockType.Paragraph)
+        testSubject.event(Event.Undo)
+        assertThat(testSubject.text()).isEqualTo("sample\n``")
+    }
+
+    @Test
+    fun `disabled shortcuts should persist after reload and across editors`() {
+        // Arrange
+        val preferences = InMemoryEditorPreferences()
+        fun editor() = HtmlMessageEditorViewModel(
+            codec = FakeHtmlEditorDocumentCodec(),
+            sanitizer = FakeHtmlMessageBodySanitizer(),
+            editorPreferences = preferences,
+        )
+        val testSubject = editor()
+
+        // Act
+        testSubject.event(Event.ToggleMarkdownShortcuts)
+        testSubject.event(Event.SetPlainText(""))
+        testSubject.type("-")
+        testSubject.type("- ")
+
+        // Assert
+        assertThat(testSubject.text()).isEqualTo("- ")
+        assertThat(editor().state.value.markdownShortcutsEnabled).isFalse()
+    }
+
     private fun createTestSubject(text: String = "") = HtmlMessageEditorViewModel(
         codec = FakeHtmlEditorDocumentCodec(),
         sanitizer = FakeHtmlMessageBodySanitizer(),

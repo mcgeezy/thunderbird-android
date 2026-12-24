@@ -15,6 +15,7 @@ import assertk.assertions.isEqualTo
 import kotlin.test.Test
 import net.thunderbird.feature.mail.message.composer.editor.MessageBodyEditorMode
 import net.thunderbird.feature.mail.message.composer.internal.R
+import net.thunderbird.feature.mail.message.composer.internal.domain.model.BlockType
 import net.thunderbird.feature.mail.message.composer.internal.domain.model.InlineStyle
 import net.thunderbird.feature.mail.message.composer.internal.ui.editor.HtmlMessageEditorContract.Event
 import net.thunderbird.feature.mail.message.composer.internal.ui.editor.HtmlMessageEditorContract.State
@@ -120,6 +121,22 @@ class HtmlMessageEditorScreenTest : ComposeTest() {
         assertThat(events).containsExactly(
             Event.ConfirmLink(url = "https://thunderbird.net", displayText = "Thunderbird"),
         )
+    }
+
+    @Test
+    fun `code block and Markdown controls should dispatch distinct actions`() = runComposeTest {
+        // Arrange
+        val events = mutableListOf<Event>()
+        setContentWithTheme {
+            HtmlMessageEditorContent(state = State(), onEvent = { events.add(it) }, onFocusChange = {})
+        }
+
+        // Act
+        onNodeWithText(R.string.message_composer_editor_code_block).performScrollTo().performClick()
+        onNodeWithText(R.string.message_composer_editor_disable_markdown).performScrollTo().performClick()
+
+        // Assert
+        assertThat(events).containsExactly(Event.ToggleBlockType(BlockType.CodeBlock), Event.ToggleMarkdownShortcuts)
     }
 
     @Test

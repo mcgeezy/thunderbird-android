@@ -42,6 +42,7 @@ internal interface HtmlMessageEditorContract {
         val surfaceMode: SurfaceMode = SurfaceMode.WYSIWYG,
         val editorMode: MessageBodyEditorMode = MessageBodyEditorMode.RICH_HTML_AVAILABLE,
         val isToolbarVisible: Boolean = true,
+        val markdownShortcutsEnabled: Boolean = true,
         val activeBlockIndex: Int = 0,
         val selectionStart: Int = 0,
         val selectionEnd: Int = 0,
@@ -114,6 +115,8 @@ internal interface HtmlMessageEditorContract {
         data object ToggleRawHtmlMode : SurfaceEvent
 
         data object ToggleToolbarVisibility : SurfaceEvent
+
+        data object ToggleMarkdownShortcuts : SurfaceEvent
 
         data object ConfirmSimplifyComplexHtml : SurfaceEvent
 

@@ -69,8 +69,19 @@ internal fun EditorToolbar(
             InlineStyleActions(state = state, onEvent = onEvent)
             BlockTypeActions(state = state, onEvent = onEvent)
             LinkActions(state = state, onEvent = onEvent)
+            MarkdownAction(state = state, onEvent = onEvent)
         }
     }
+}
+
+@Composable
+private fun MarkdownAction(state: State, onEvent: (Event) -> Unit) {
+    val label = if (state.markdownShortcutsEnabled) {
+        R.string.message_composer_editor_disable_markdown
+    } else {
+        R.string.message_composer_editor_enable_markdown
+    }
+    ButtonText(text = stringResource(label), onClick = { onEvent(Event.ToggleMarkdownShortcuts) })
 }
 
 @Composable
@@ -109,6 +120,16 @@ private fun RowScope.BlockTypeActions(
         imageVector = Icons.Outlined.FormatSize,
         description = R.string.message_composer_editor_heading,
         onClick = { onEvent(Event.ToggleBlockType(BlockType.Heading(BlockType.Heading.MIN_HEADING_LEVEL))) },
+    )
+    ButtonText(
+        text = stringResource(
+            if (state.activeBlockType == BlockType.CodeBlock) {
+                R.string.message_composer_editor_remove_code_block
+            } else {
+                R.string.message_composer_editor_code_block
+            },
+        ),
+        onClick = { onEvent(Event.ToggleBlockType(BlockType.CodeBlock)) },
     )
     val actions = listOf(
         Triple(

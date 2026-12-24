@@ -33,27 +33,44 @@ internal fun State.tryApplyMarkdownBlockShortcut(
     updatedBlock: RichTextBlock,
     edit: TextEdit,
 ): State? {
-    val isLiveParagraphInsertion = editorMode == MessageBodyEditorMode.RICH_HTML_AVAILABLE &&
-        originalBlock.type == BlockType.Paragraph &&
-        edit.removed == 0 &&
-        edit.inserted > 0
-    val match = if (isLiveParagraphInsertion) {
-        matchMarkdownBlockPrefix(text = updatedBlock.text, cursor = selectionStart)
-            ?.takeIf { edit.start < it.prefixLength }
-    } else {
-        null
-    } ?: return null
+    val isTyping = markdownShortcutsEnabled && editorMode == MessageBodyEditorMode.RICH_HTML_AVAILABLE &&
+        edit.removed == 0 && edit.inserted == 1 && selectionStart == selectionEnd && selectionStart == edit.start + 1
+    return when {
+        !isTyping -> null
+        originalBlock.type == BlockType.CodeBlock -> tryCloseCodeFence(updatedBlock)
+        originalBlock.type == BlockType.Paragraph -> tryConvertParagraph(updatedBlock)
+        else -> null
+    }
+}
 
+private fun State.tryConvertParagraph(updatedBlock: RichTextBlock): State? {
+    val match = matchMarkdownBlockPrefix(text = updatedBlock.text, cursor = selectionStart) ?: return null
     val convertedBlock = RichTextBlock(
         type = match.blockType,
         text = updatedBlock.text.substring(match.prefixLength),
         spans = updatedBlock.spans.slice(match.prefixLength, updatedBlock.text.length),
     )
-    val adjustedEnd = (selectionEnd - match.prefixLength).coerceIn(0, convertedBlock.text.length)
     return copy(
         document = document.replaceBlocks(activeBlockIndex, listOf(convertedBlock)),
         selectionStart = 0,
-        selectionEnd = adjustedEnd,
+        selectionEnd = 0,
+    )
+}
+
+private fun State.tryCloseCodeFence(block: RichTextBlock): State? {
+    val closingFence = block.text == CODE_FENCE || block.text.endsWith("\n$CODE_FENCE")
+    if (selectionStart != block.text.length || !closingFence) return null
+
+    val code = block.text.removeSuffix(CODE_FENCE).removeSuffix("\n")
+    val replacement = buildList {
+        if (code.isNotEmpty()) add(block.copy(text = code, spans = block.spans.slice(0, code.length)))
+        add(RichTextBlock.emptyParagraph())
+    }
+    return copy(
+        document = document.replaceBlocks(activeBlockIndex, replacement),
+        activeBlockIndex = activeBlockIndex + replacement.lastIndex,
+        selectionStart = 0,
+        selectionEnd = 0,
     )
 }
 

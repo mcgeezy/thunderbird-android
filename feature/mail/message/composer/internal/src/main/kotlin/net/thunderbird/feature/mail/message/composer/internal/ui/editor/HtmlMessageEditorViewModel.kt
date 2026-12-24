@@ -15,7 +15,10 @@ internal class HtmlMessageEditorViewModel(
     private val sanitizer: HtmlMessageBodySanitizer,
     private val editorPreferences: EditorPreferences = InMemoryEditorPreferences(),
 ) : BaseViewModel<State, Event, Effect>(
-    initialState = State(isToolbarVisible = editorPreferences.isToolbarVisible()),
+    initialState = State(
+        isToolbarVisible = editorPreferences.isToolbarVisible(),
+        markdownShortcutsEnabled = editorPreferences.areMarkdownShortcutsEnabled(),
+    ),
 ),
     HtmlMessageEditorContract.ViewModel {
 
@@ -121,6 +124,12 @@ internal class HtmlMessageEditorViewModel(
                 leaveRawHtml(simplifyConfirmed = false)
             } else {
                 showSurface(current.toRawHtmlSurface(codec), contentModified = false)
+            }
+
+            Event.ToggleMarkdownShortcuts -> {
+                val enabled = !current.markdownShortcutsEnabled
+                editorPreferences.setMarkdownShortcutsEnabled(enabled)
+                publish(current.copy(markdownShortcutsEnabled = enabled))
             }
 
             Event.ToggleToolbarVisibility -> {

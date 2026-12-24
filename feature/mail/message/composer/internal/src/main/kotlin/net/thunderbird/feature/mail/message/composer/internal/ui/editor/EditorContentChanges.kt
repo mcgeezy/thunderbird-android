@@ -23,6 +23,7 @@ internal fun State.withNewContent(
     surfaceMode = surfaceMode,
     editorMode = editorMode,
     isToolbarVisible = isToolbarVisible,
+    markdownShortcutsEnabled = markdownShortcutsEnabled,
     incognitoKeyboardEnabled = incognitoKeyboardEnabled,
     useFixedWidthFont = useFixedWidthFont,
     fontSizeSp = fontSizeSp,

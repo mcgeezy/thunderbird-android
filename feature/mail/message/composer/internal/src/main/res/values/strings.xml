@@ -12,6 +12,10 @@
     <string name="message_composer_editor_underline">Underline</string>
     <string name="message_composer_editor_strikethrough">Strikethrough</string>
     <string name="message_composer_editor_inline_code">Inline code</string>
+    <string name="message_composer_editor_code_block">Code block</string>
+    <string name="message_composer_editor_remove_code_block">Remove code block formatting</string>
+    <string name="message_composer_editor_disable_markdown">Disable Markdown shortcuts</string>
+    <string name="message_composer_editor_enable_markdown">Enable Markdown shortcuts</string>
     <string name="message_composer_editor_heading">Heading</string>
     <string name="message_composer_editor_bullet_list">Bulleted list</string>
     <string name="message_composer_editor_numbered_list">Numbered list</string>
